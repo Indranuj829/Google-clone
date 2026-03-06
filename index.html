@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@tsparticles/all@3.1.0/tsparticles.all.bundle.min.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Clone</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="tsparticles"></div>
+
+<header>
+    <nav>
+        <button id="btn-signin" class="sign-in">Sign in</button>
+        <button id="btn-gmail" class="sign-in1">Gmail</button>
+        <button id="btn-images" class="sign-in2">Images</button>
+    </nav>
+</header>
+<main>
+    <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" alt="Google Logo" class="logo">
+
+    <div class="search-container">
+    <span class="search-icon" id="lens-icon" style="cursor: pointer;">🔍</span>
+    <input type="text" id="search-query" class="search-input" autocomplete="off" placeholder="Search Google or type a URL">
+    <span class="mic-icon" id="mic-btn">🎤</span>
+    
+    <div id="search-history-dropdown" class="history-dropdown" style="display: none;"></div>
+   
+</div>
+
+    <div class="button-container">
+        <button id="btn-search">Google Search</button>
+        <button id="btn-lucky">I'm Feeling Lucky</button>
+        
+        <span id="lucky-extras" style="display: none;">
+            <button onclick="alert('Doing a barrel roll!')">Barrel Roll</button>
+            <button onclick="alert('Destruction mode active!')">Destruct</button>
+        </span>
+    </div>
+</main>
+
+<footer>
+    <footer>
+    <div class="footer-location">
+        <span>India</span>
+    </div>
+
+    <div class="footer-links">
+        <div class="footer-left">
+            <a href="#">Advertising</a>
+            <a href="#">Business</a>
+            <a href="#">How Search works</a>
+        </div>
+        <div class="footer-right">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Settings</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+
+    // This creates the sound player in the background
+const voiceSound = new Audio('https://www.gstatic.com/voice/pdm/greeting_v2.mp3');
+// TSParticles Setup (Keep your existing script here)
+// ... [Your existing tsParticles script] ...
+(async () => {
+  await loadAll(tsParticles);
+
+  await tsParticles.load({
+    id: "tsparticles",
+    options: {
+      background: {
+        color: { value: "transparent" }, // Keeps your CSS background
+      },
+      particles: {
+        number: { value: 80 }, // How many particles
+        color: { value: ["#4285F4", "#EA4335", "#FBBC05", "#34A853"] }, // Google Colors!
+        shape: { type: "circle" },
+        opacity: { value: 0.5 },
+        size: { value: { min: 1, max: 5 } },
+        move: {
+          enable: true,
+          speed: 2,
+          direction: "none",
+          random: false,
+          straight: false,
+          outModes: { default: "out" }
+        }
+      },
+      interactivity: {
+        events: {
+          onHover: { enable: true, mode: "repulse" } // Particles move away from mouse
+        }
+      }
+    }
+  });
+})();
+
+
+
+
+// --- NEW INTERACTION SCRIPT ---
+
+const searchBtn = document.getElementById('btn-search');
+const luckyBtn = document.getElementById('btn-lucky');
+const luckyExtras = document.getElementById('lucky-extras');
+const gmailBtn = document.getElementById('btn-gmail');
+const imageBtn = document.getElementById('btn-images');
+const signinBtn = document.getElementById('btn-signin');
+
+// 1. Google Search - Fade effect then redirect
+searchBtn.addEventListener('click', () => {
+    searchBtn.classList.add('fade-out');
+    setTimeout(() => {
+        window.location.href = "https://www.google.com";
+    }, 500);
+});
+
+// 2. I'm Feeling Lucky - Show new buttons
+luckyBtn.addEventListener('click', () => {
+    luckyBtn.style.display = 'none';
+    luckyExtras.style.display = 'inline-block';
+});
+
+// 3. Sign In - Blank effect then redirect
+signinBtn.addEventListener('click', () => {
+    signinBtn.classList.add('blank-effect');
+    setTimeout(() => {
+        window.location.href = "https://www.google.com";
+    }, 400);
+});
+
+// 4. Gmail - Turn white then redirect
+gmailBtn.addEventListener('click', () => {
+    gmailBtn.style.backgroundColor = "white";
+    gmailBtn.style.color = "#1a73e8";
+    setTimeout(() => {
+        window.location.href = "https://mail.google.com";
+    }, 400);
+});
+
+// 5. Images - Empty effect then redirect
+imageBtn.addEventListener('click', () => {
+    imageBtn.classList.add('empty-effect');
+    setTimeout(() => {
+        window.location.href = "https://images.google.com";
+    }, 400);
+});
+
+// --- SEARCH FUNCTIONALITY ---
+
+const searchInput = document.getElementById('search-query');
+const lensIcon = document.getElementById('lens-icon');
+
+// Function to perform the search
+function performSearch() {
+    const query = searchInput.value.trim();
+    if (query !== "") {
+        // Redirects to Google with the user's query
+        window.location.href = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+    } else {
+        alert("Please enter something to search!");
+    }
+}
+
+// Trigger search when clicking the lens icon
+lensIcon.addEventListener('click', performSearch);
+
+// Trigger search when pressing "Enter" key inside the input box
+searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        performSearch();
+    }
+});
+
+// Also link your "Google Search" button to this function
+searchBtn.addEventListener('click', (e) => {
+    e.preventDefault(); // Stop the fade-out redirect you had before
+    performSearch();
+});
+// --- ENHANCED HISTORY & SEARCH LOGIC ---
+
+const historyDropdown = document.getElementById('search-history-dropdown');
+
+// 1. SAVE SEARCH TO LOCALSTORAGE
+function saveToHistory(query) {
+    if (!query) return;
+    let history = JSON.parse(localStorage.getItem('searchHistory')) || [];
+    
+    // Move to top if already exists, then keep top 5
+    history = history.filter(item => item !== query);
+    history.unshift(query);
+    history = history.slice(0, 5); 
+    
+    localStorage.setItem('searchHistory', JSON.stringify(history));
+}
+
+// 2. DELETE SINGLE ITEM
+function deleteHistoryItem(query, event) {
+    event.stopPropagation(); // Stops the search from triggering when clicking 'X'
+    let history = JSON.parse(localStorage.getItem('searchHistory')) || [];
+    history = history.filter(item => item !== query);
+    localStorage.setItem('searchHistory', JSON.stringify(history));
+    showHistory(); // Refresh the list
+}
+
+// 3. SHOW HISTORY DROPDOWN
+function showHistory() {
+    const history = JSON.parse(localStorage.getItem('searchHistory')) || [];
+    const searchContainer = document.querySelector('.search-container');
+
+    if (history.length === 0 || searchInput.value.length > 0) {
+        historyDropdown.style.display = 'none';
+        searchContainer.style.borderRadius = "24px"; // Return to normal
+        return;
+    }
+
+    historyDropdown.innerHTML = '';
+    history.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+            <div class="history-text-wrapper">
+                <span style="margin-right:15px; color:#9aa0a6;">🕒</span>
+                <span>${item}</span>
+            </div>
+            <span class="remove-btn" title="Remove">&times;</span>
+        `;
+        
+        // Click text to search
+        div.querySelector('.history-text-wrapper').onclick = () => {
+            searchInput.value = item;
+            performSearch();
+        };
+
+        // Click X to remove
+        div.querySelector('.remove-btn').onclick = (e) => deleteHistoryItem(item, e);
+
+        historyDropdown.appendChild(div);
+    });
+    historyDropdown.style.display = 'block';
+    searchContainer.style.borderRadius = "24px 24px 0 0";
+}
+
+// 4. PERFORM SEARCH (Shared by lens, Enter key, and buttons)
+function performSearch() {
+    const query = searchInput.value.trim();
+    if (query !== "") {
+        saveToHistory(query);
+        window.location.href = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+    }
+}
+
+// --- EVENT LISTENERS ---
+
+// Show history when clicking into the box
+searchInput.addEventListener('focus', showHistory);
+
+// Hide history if user starts typing
+searchInput.addEventListener('input', showHistory);
+
+// Click lens to search
+lensIcon.addEventListener('click', performSearch);
+
+// Press Enter to search
+searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') performSearch();
+});
+
+// Close history if clicking outside the search area
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-container')) {
+        historyDropdown.style.display = 'none';
+        document.querySelector('.search-container').style.borderRadius = "24px";
+    }
+});
+
+const micBtn = document.getElementById('mic-btn');
+
+// This creates the sound player in the background
+// 1. Setup Speech Recognition
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    recognition.continuous = false; // Stop listening after one phrase
+    recognition.lang = 'en-US';
+
+    micBtn.addEventListener('click', () => {
+        // Play the Google beep sound
+        const voiceSound = new Audio('https://www.gstatic.com/voice/pdm/greeting_v2.mp3');
+        voiceSound.play();
+
+        // UI Feedback
+        micBtn.classList.add('mic-active');
+        const originalPlaceholder = searchInput.placeholder;
+        searchInput.placeholder = "Listening...";
+        searchInput.value = ""; // Clear the box for new text
+
+        // Start listening
+        recognition.start();
+
+        // 2. This handles the result (turning voice to text)
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            searchInput.value = transcript; // Put the text in the bar
+        };
+
+        // 3. Cleanup when finished
+        recognition.onend = () => {
+            micBtn.classList.remove('mic-active');
+            searchInput.placeholder = originalPlaceholder;
+        };
+
+        // 4. Handle errors (like if you don't speak)
+        recognition.onerror = () => {
+            micBtn.classList.remove('mic-active');
+            searchInput.placeholder = "Try again...";
+            setTimeout(() => { searchInput.placeholder = originalPlaceholder; }, 2000);
+        };
+    });
+} else {
+    // If browser doesn't support it
+    micBtn.addEventListener('click', () => {
+        alert("Your browser does not support voice search. Try Chrome!");
+    });
+}
+
+
+</script>
+
+
+</body>
+</html>
